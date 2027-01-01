@@ -1,0 +1,59 @@
+.completion-layer { position: fixed; inset: 0; z-index: 100; isolation: isolate; pointer-events: none; }
+.completion-origin, .completion-surface { position: absolute; pointer-events: none; }
+.completion-origin { --mint: #b7edce; --deep: #184d36; --cadence-out: cubic-bezier(.23,1,.32,1); display: grid; place-items: center; }
+.completion-origin.completion-submitted { --mint: #f5dfaa; --deep: #594623; }
+.completion-surface { border-radius: var(--radius-task); overflow: hidden; }
+.completion-surface[data-completion-surface="sending"] { background: color-mix(in srgb, var(--status-completed) 5%, transparent); animation: completion-anticipate 150ms cubic-bezier(.23,1,.32,1) both; }
+.completion-sweep { position: absolute; inset: 0; background: linear-gradient(108deg, transparent 15%, #a6f5c944 49%, transparent 82%); opacity: 0; animation: completion-sweep 440ms 450ms cubic-bezier(.23,1,.32,1) both; }
+.completion-pending { position: absolute; width: 50px; height: 28px; border-radius: 999px; background: #a7ebc436; animation: completion-anticipate 150ms var(--cadence-out) both; }
+.completion-impact { position: absolute; inset: 0; display: grid; place-items: center; animation: completion-transfer 1400ms linear both; }
+.completion-final .completion-impact { animation: completion-final-life 2000ms var(--cadence-out) both; }
+.completion-medallion, .completion-ripple { position: absolute; display: grid; place-items: center; border-radius: 50%; width: 44px; height: 44px; }
+.completion-medallion { color: var(--deep); background: var(--mint); box-shadow: 0 4px 18px #23785848, inset 0 1px #ffffff8a; animation: completion-impact 450ms var(--cadence-out) both; }
+.completion-final .completion-medallion { width: 56px; height: 56px; }
+.completion-ripple { border: 1px solid var(--mint); opacity: 0; animation: completion-ripple 470ms 150ms var(--cadence-out) both; }
+.completion-glyph circle, .completion-glyph path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: completion-draw 170ms var(--cadence-out) both; }
+.completion-glyph circle { animation-delay: 145ms; }
+.completion-glyph path:nth-child(2) { animation-delay: 236ms; animation-duration: 75ms; }
+.completion-glyph path:nth-child(3) { animation-delay: 306ms; animation-duration: 110ms; }
+.completion-particle { position: absolute; width: 4px; height: 6px; border-radius: 2px; opacity: 0; animation: completion-confetti 460ms linear both; }
+.completion-sparkle { width: 9px; height: 9px; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.completion-message { white-space: nowrap; position: absolute; top: 28px; color: var(--text-primary); background: var(--surface-primary); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; box-shadow: var(--shadow-subtle); animation: completion-message 700ms 420ms var(--cadence-out) both; }
+.completion-error { position: absolute; inset: auto 1.25rem 1.25rem auto; max-width: min(25rem, calc(100vw - 2.5rem)); padding: .8rem 1rem; color: var(--status-overdue); pointer-events: auto; }
+.completion-card[data-task-completion="sending"] { animation: completion-card-press 150ms cubic-bezier(.23,1,.32,1) both; }
+.completion-card[data-task-completion="confirmed"] { animation: completion-card-out 1400ms linear both; }
+.completion-card[data-task-completion="daily"] { animation: completion-card-press 150ms cubic-bezier(.23,1,.32,1) both; }
+.completion-card [data-completion-title] { position: relative; }
+.completion-card[data-task-completion="confirmed"] [data-completion-title]::after,
+.completion-card[data-task-completion="daily"] [data-completion-title]::after { content: ''; position: absolute; left: 0; right: 0; top: 54%; height: 1px; background: var(--status-completed); transform-origin: left; animation: completion-strike 280ms 450ms cubic-bezier(.23,1,.32,1) both; }
+.completion-card[data-task-result="pending_signoff"] [data-completion-title]::after { display: none; }
+.completion-receiving { animation: completion-receive 310ms cubic-bezier(.23,1,.32,1) both; }
+.completion-next { animation: completion-next 235ms cubic-bezier(.23,1,.32,1) both; }
+.completion-day { position: relative; isolation: isolate; display: flex; align-items: center; gap: 14px; min-height: 7rem; animation: completion-next 280ms cubic-bezier(.23,1,.32,1) both; }
+.completion-day::before { content: ''; position: absolute; inset: -8px; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 14% 50%, #a4e9c44a, transparent 72%); animation: completion-day-glow 2s cubic-bezier(.23,1,.32,1) both; }
+.completion-day-symbol { display: grid; place-items: center; width: 66px; height: 66px; flex: 0 0 auto; border-radius: 50%; background: var(--status-completed-soft); color: var(--status-completed); }
+.completion-day-symbol .completion-glyph { width: 48px; height: 48px; }
+@keyframes completion-anticipate { from { opacity: 0; transform: scale(1); } to { opacity: 1; transform: scale(.92,.88); } }
+@keyframes completion-card-press { 45% { transform: scale(.994,.985); } to { transform: scale(1); } }
+@keyframes completion-impact { 0% { transform: scale(1.35,.66); opacity: .18; } 34% { transform: scale(.89,.79); opacity: 1; } 72% { transform: scale(1.14); } 100% { transform: scale(1); } }
+@keyframes completion-ripple { from { opacity: .65; transform: scale(.94); } to { opacity: 0; transform: scale(2.7); } }
+@keyframes completion-draw { to { stroke-dashoffset: 0; } }
+@keyframes completion-confetti { 0% { transform: translate(0,0) scale(.75); opacity: 0; } 17% { opacity: .95; } 57% { transform: translate(var(--particle-x),var(--particle-peak)) rotate(65deg); opacity: .9; } 100% { transform: translate(var(--particle-x),var(--particle-y)) rotate(var(--particle-rotation)); opacity: 0; } }
+@keyframes completion-message { 0% { opacity: 0; filter: blur(4px); clip-path: inset(35% 0 35%); transform: translateY(5px); } 30%, 77% { opacity: 1; filter: blur(0); clip-path: inset(0); transform: translateY(0); } 100% { opacity: 0; } }
+@keyframes completion-sweep { from { transform: translateX(-105%); opacity: 0; } 27% { opacity: 1; } to { transform: translateX(105%); opacity: 0; } }
+@keyframes completion-strike { from { transform: scaleX(.01); } to { transform: scaleX(1); } }
+@keyframes completion-transfer { 0%, 82% { transform: translate(0,0); opacity: 1; } 91% { transform: translate(var(--mid-x),var(--mid-y)) scale(.62); opacity: .9; } 100% { transform: translate(var(--arrival-x),var(--arrival-y)) scale(.3); opacity: 0; } }
+@keyframes completion-final-life { 0%, 65% { opacity: 1; } 100% { opacity: 0; transform: scale(.85); } }
+@keyframes completion-card-out { 0%, 82% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translateY(4px) scale(.98,.93); } }
+@keyframes completion-receive { 0% { transform: scale(1); } 47% { transform: scale(1.025); } 100% { transform: scale(1); } }
+@keyframes completion-next { from { opacity: 0; filter: blur(3px); clip-path: inset(9% 0); } to { opacity: 1; filter: blur(0); clip-path: inset(0); } }
+@keyframes completion-day-glow { 0% { opacity: .9; transform: scale(.94); } 100% { opacity: .4; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .completion-card, .completion-day, .completion-day::before, .completion-receiving, .completion-next { animation: none !important; }
+  .completion-glyph circle, .completion-glyph path { animation: none; stroke-dashoffset: 0; }
+}
+[data-completion-reduced="true"] * { animation: none !important; }
+[data-completion-reduced="true"] :is(.completion-particle,.completion-ripple,.completion-sweep) { display: none; }
+[data-completion-reduced="true"] :is(.completion-glyph path,.completion-glyph circle) { stroke-dashoffset: 0; }
+:root[data-reduced-motion="true"] :is(.completion-card,.completion-day,.completion-day::before,.completion-receiving,.completion-next) { animation: none !important; }
+

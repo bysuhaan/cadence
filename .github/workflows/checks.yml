@@ -1,0 +1,41 @@
+name: Local release checks
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'apps/**'
+      - 'packages/**'
+      - 'scripts/**'
+      - 'package*.json'
+      - 'docker-compose.yml'
+      - '.github/workflows/checks.yml'
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: |
+          node scripts/setup.mjs
+          docker compose up --build -d --wait
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 2 http://127.0.0.1:3000/login -o /dev/null
+          node scripts/smoke.mjs --fresh-local
+      - if: failure()
+        run: docker compose ps -a
+  desktop:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: apps/desktop/src-tauri
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: cargo test --locked
+      - run: cargo build --locked
+

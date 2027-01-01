@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cadence Focus Island</title>
+  <link rel="stylesheet" href="island.css">
+  <script defer src="island.js"></script>
+</head>
+<body>
+  <main id="island" data-stage="collapsed" data-session="idle">
+    <span id="ghost-progress" aria-hidden="true"></span>
+    <section id="ambient" aria-label="Focus Island">
+      <div id="rail">
+        <button id="start" class="start" type="button"><i data-icon="play"></i><span>Start task</span></button>
+        <button id="glance" class="glance" type="button" aria-label="Expand Focus Island">
+          <span id="dot" aria-hidden="true"></span><span id="clock" class="clock" aria-hidden="true"></span>
+          <span id="avatars" class="avatars" aria-hidden="true"></span><span id="readiness"></span>
+        </button>
+        <span id="hover-title"></span>
+        <div id="hover-actions">
+          <button class="icon" id="hover-toggle" type="button" aria-label="Pause"><i data-icon="pause"></i></button>
+          <button class="icon" id="hover-complete" type="button" aria-label="Complete task"><i data-icon="check"></i></button>
+          <button class="icon more" id="hover-expand" type="button" aria-label="Expand"><i data-icon="expand"></i></button>
+        </div>
+      </div>
+      <div id="detail">
+        <header>
+          <div class="status"><span id="detail-dot"></span><span id="status"></span></div>
+          <div class="header-actions">
+            <button class="icon" id="overflow" type="button" aria-label="Island actions"><i data-icon="more"></i></button>
+            <button class="icon" id="collapse" type="button" aria-label="Collapse"><i data-icon="collapse"></i></button>
+          </div>
+        </header>
+        <h1 id="task-title"></h1>
+        <div id="detail-clock" class="clock" aria-label="Elapsed time"></div>
+        <div id="progress" aria-hidden="true"><span id="fill"></span></div>
+        <div class="detail-metrics"><span id="estimate"></span><span id="focus"></span></div>
+        <div id="detail-actions" class="detail-actions"></div>
+      </div>
+    </section>
+    <section id="celebration" aria-live="polite">
+      <div class="celebration-mark">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle pathLength="1" cx="24" cy="24" r="21"/><path pathLength="1" d="m14 24 7 7 13-14"/>
+        </svg>
+        <div id="particles" aria-hidden="true"></div>
+      </div>
+      <strong id="celebration-title">Nicely done</strong><span id="celebration-duration"></span>
+    </section>
+    <nav id="menu" aria-label="Island actions"></nav>
+    <section id="sheet" aria-label="Focus Island preferences">
+      <header><h2 id="sheet-title"></h2><button id="sheet-close" class="icon" type="button" aria-label="Back"><i data-icon="close"></i></button></header>
+      <div id="sheet-content"></div>
+    </section>
+    <p id="error" role="alert" hidden></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "tracker-monorepo",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=packages/shared && npm run build --workspace=apps/api && npm run build --workspace=apps/web",
+    "test": "npm test --workspace=packages/shared && npm test --workspace=apps/web && node --test apps/extension/interval.test.mjs",
+    "typecheck": "npm run typecheck --workspace=packages/shared && npm run typecheck --workspace=apps/api && npm run typecheck --workspace=apps/web",
+    "test:api": "npm run build --workspace=packages/shared && npm run build --workspace=apps/api && npm test --workspace=apps/api"
+  },
+  "overrides": {
+    "postcss": ">=8.5.23 <9",
+    "ws": "^8.23.4"
+  }
+}
