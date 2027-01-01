@@ -476,6 +476,7 @@ async function openSheet(stage) {
       code.input.maxLength = 16;
       const notice = document.createElement('label');
       const consent = document.createElement('input');
+      notice.className = 'meta';
       consent.type = 'checkbox';
       consent.style.width = 'auto';
       notice.append(consent, ' I agree to share the foreground app, idle time and a cursor activity score with this workspace during tasks. Queued samples may sync later.');

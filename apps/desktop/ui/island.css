@@ -84,7 +84,7 @@ header,.status,.header-actions,.detail-metrics,.detail-actions{display:flex;alig
 #menu hr{width:100%;border:0;border-top:1px solid #ffffff14;margin:3px 0}
 [data-stage]:is([data-stage=pair],[data-stage=settings],[data-stage=tasks]) #sheet{display:flex;flex-direction:column;gap:9px;padding:13px 15px;height:100%}
 #sheet h2{font-size:15px;margin:0}
-#sheet-content{display:flex;flex-direction:column;gap:8px;min-height:0}
+#sheet-content{overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:0}
 #sheet-content input:not([type=checkbox]){border:1px solid var(--border);border-radius:8px;background:#ffffff09;color:var(--text);padding:7px;width:100%;font-size:12px}
 .field{font-size:11px;color:var(--muted);display:grid;gap:4px}
 .pref{display:flex;align-items:center;justify-content:space-between;font-size:12px;gap:8px}
