@@ -7,7 +7,7 @@ import {
   TaskPriorityLevelSchema,
 } from './taskCreation.js';
 
-export const MAX_WORKSPACE_MEMBERS = 3;
+export const MAX_WORKSPACE_MEMBERS = 100;
 export const DEFAULT_DAILY_COMMIT_CAP = 5;
 export const DEFAULT_IDLE_AUTO_PAUSE_MINUTES = 10;
 export const DEFAULT_COMPANION_DISCONNECT_MINUTES = 3;
@@ -286,7 +286,7 @@ export const CreateSharedFocusSchema = z.object({
   message: z.string().trim().max(500).nullable().optional(),
   meetingUrl: z.string().trim().url().max(1000).nullable().optional(),
   durationMinutes: z.number().int().min(5).max(480).nullable(), // null = open-ended
-  invitedUserIds: z.array(z.string().uuid()).min(1).max(2),
+  invitedUserIds: z.array(z.string().uuid()).min(1).max(MAX_WORKSPACE_MEMBERS - 1),
   hostTaskId: z.string().uuid().nullable().optional(),
   idempotencyKey: z.string().trim().min(6).max(128).optional(),
 });

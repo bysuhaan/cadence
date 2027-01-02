@@ -308,7 +308,7 @@ export function PinnedAnnouncementBanner({
           <div>
             <h2 className="text-[18px] font-semibold tracking-[-0.015em]">Pinned announcements</h2>
             <p className="text-[12.5px] text-[var(--text-secondary)]">
-              Shared meeting links, deadlines, and instructions synced live to all three members.
+              Shared meeting links, deadlines, and instructions synced live to all members.
             </p>
           </div>
           <button
@@ -494,7 +494,7 @@ export function PinnedAnnouncementBanner({
         onClose={() => setComposeOpen(false)}
         originRect={null}
         title="Pin announcement"
-        subtitle="Visible immediately to all three teammates."
+        subtitle="Visible immediately to all teammates."
         maxWidthClass="max-w-md"
       >
         <form onSubmit={handleCreatePin} className="space-y-3.5">

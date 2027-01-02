@@ -96,7 +96,7 @@ const EMPTY_MOMENTUM: TeamMomentumData = {
   combinedCommitments: 0,
   combinedDone: 0,
   combinedCompletionPct: 0,
-  allThreeDelivered: false,
+  everyoneDelivered: false,
   zeroOverdue: true,
   pendingVerifications: 0,
   segments: [],
@@ -752,6 +752,9 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         void refreshLiveBoard();
       });
     }
+    socket.on('member:joined', () => {
+      void refreshLiveBoard({ force: true });
+    });
     socket.on('report:created', () => {
       void refreshReports();
     });

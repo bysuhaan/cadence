@@ -17,7 +17,7 @@ const EnvSchema = z.object({
   PUBLIC_API_URL: z.string().optional().default(''),
   JWT_SECRET: z.string().min(32),
   UPLOAD_DIR: z.string().default('./data/uploads'),
-  MAX_WORKSPACE_MEMBERS: z.coerce.number().int().default(MAX_WORKSPACE_MEMBERS),
+  MAX_WORKSPACE_MEMBERS: z.coerce.number().int().min(1).max(MAX_WORKSPACE_MEMBERS).default(20),
   DAILY_COMMIT_CAP: z.coerce.number().int().min(1).max(20).default(DEFAULT_DAILY_COMMIT_CAP),
   IDLE_AUTO_PAUSE_MINUTES: z.coerce.number().int().min(1).max(120).default(DEFAULT_IDLE_AUTO_PAUSE_MINUTES),
   COMPANION_DISCONNECT_MINUTES: z.coerce.number().int().min(1).max(60).default(DEFAULT_COMPANION_DISCONNECT_MINUTES),

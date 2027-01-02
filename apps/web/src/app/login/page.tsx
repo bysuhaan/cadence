@@ -12,6 +12,9 @@ export default function LoginPage() {
   const { onAuthSuccess } = useWorkspace();
 
   const [step, setStep] = useState<'login' | 'change_password'>('login');
+  const [joining, setJoining] = useState(false);
+  const [name, setName] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -39,9 +42,12 @@ export default function LoginPage() {
           onboardingCompletedAt?: string | null;
           onboardingDismissedAt?: string | null;
         };
-      }>('/api/auth/login', {
+      }>(joining ? '/api/auth/register' : '/api/auth/login', {
         method: 'POST',
-        body: JSON.stringify({
+        body: JSON.stringify(joining ? {
+          email: username.trim(), name: name.trim(), password, inviteCode: inviteCode.trim(),
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        } : {
           username: username.trim(),
           password,
           staySignedIn,
@@ -117,11 +123,11 @@ export default function LoginPage() {
             <span className="h-4.5 w-4.5 rounded-[5px] border-[2.4px] border-[var(--text-primary)]" />
           </div>
           <h1 className="mt-4 text-[24px] font-semibold tracking-[-0.025em]">
-            {step === 'login' ? 'Welcome back' : 'Create your password'}
+            {step === 'login' ? joining ? 'Join Cadence' : 'Welcome back' : 'Create your password'}
           </h1>
           <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
             {step === 'login'
-              ? 'Sign in to Cadence.'
+              ? joining ? 'Use the email your teammate invited.' : 'Sign in to Cadence.'
               : 'Replace your temporary password before continuing.'}
           </p>
         </div>
@@ -133,23 +139,36 @@ export default function LoginPage() {
                 htmlFor="login-username"
                 className="block text-[12.5px] font-medium text-[var(--text-secondary)]"
               >
-                Username or email
+                {joining ? 'Email' : 'Username or email'}
               </label>
               <input
                 id="login-username"
                 name="username"
-                type="text"
+                type={joining ? 'email' : 'text'}
                 autoComplete="username"
                 autoCapitalize="none"
                 spellCheck={false}
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Username or email"
+                placeholder={joining ? 'Email' : 'Username or email'}
                 className="mt-1.5 h-11 w-full rounded-[12px] border border-[var(--control-border)] bg-[var(--surface-primary)] px-3.5 text-[14px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-tertiary)] focus:border-[var(--status-progress)]"
               />
             </div>
 
+            {joining && (
+              <>
+                <label className="block text-sm">Your name
+                  <input required maxLength={80} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)}
+                    className="mt-1.5 h-11 w-full rounded-xl border border-[var(--control-border)] bg-[var(--surface-primary)] px-3" />
+                </label>
+                <label className="block text-sm">Invite code
+                  <input required minLength={6} maxLength={64} autoComplete="one-time-code" value={inviteCode}
+                    onChange={(e) => setInviteCode(e.target.value)}
+                    className="mt-1.5 h-11 w-full rounded-xl border border-[var(--control-border)] bg-[var(--surface-primary)] px-3" />
+                </label>
+              </>
+            )}
             <div>
               <label
                 htmlFor="login-password"
@@ -162,11 +181,13 @@ export default function LoginPage() {
                   id="login-password"
                   name="password"
                   type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
+                  autoComplete={joining ? 'new-password' : 'current-password'}
+                  minLength={joining ? 8 : undefined}
+                  maxLength={joining ? 128 : undefined}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
+                  placeholder={joining ? 'At least 8 characters' : 'Enter your password'}
                   className="h-11 w-full rounded-[12px] border border-[var(--control-border)] bg-[var(--surface-primary)] pl-3.5 pr-10 text-[14px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-tertiary)] focus:border-[var(--status-progress)]"
                 />
                 <button
@@ -180,7 +201,7 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <label className="flex cursor-pointer items-center gap-2 text-[12.5px] text-[var(--text-secondary)]">
+            {!joining && <label className="flex cursor-pointer items-center gap-2 text-[12.5px] text-[var(--text-secondary)]">
               <input
                 type="checkbox"
                 checked={staySignedIn}
@@ -188,7 +209,7 @@ export default function LoginPage() {
                 className="h-4 w-4 rounded accent-[var(--action-primary)]"
               />
               <span>Stay signed in</span>
-            </label>
+            </label>}
 
             {error && (
               <p role="alert" className="text-[12.5px] font-medium text-[var(--status-overdue)]">
@@ -202,7 +223,16 @@ export default function LoginPage() {
               className="flex h-11 w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--action-primary)] text-[14px] font-semibold text-[var(--action-primary-fg)] shadow-sm transition hover:opacity-95 disabled:opacity-55"
             >
               {submitting && <LoaderCircle className="h-4 w-4 animate-spin" />}
-              <span>{submitting ? 'Signing in…' : 'Sign in'}</span>
+              <span>{joining ? (submitting ? 'Joining…' : 'Join workspace') : (submitting ? 'Signing in…' : 'Sign in')}</span>
+            </button>
+            <button type="button" disabled={submitting} className="w-full text-sm underline underline-offset-4"
+              onClick={() => {
+                setJoining(!joining);
+                setPassword('');
+                setShowPassword(false);
+                setError(null);
+              }}>
+              {joining ? 'Back to sign in' : 'Have an invite code? Join workspace'}
             </button>
           </form>
         ) : (

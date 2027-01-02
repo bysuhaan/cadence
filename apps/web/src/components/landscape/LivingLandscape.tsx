@@ -265,7 +265,7 @@ export function TeamPanoramaBanner({
       </div>
       <div className="absolute inset-0 flex items-center justify-center bg-black/15 px-4 text-center backdrop-blur-[1px]">
         <p className="rounded-full bg-[var(--surface-overlay)] px-4 py-1.5 text-[13px] font-medium text-[var(--text-primary)] shadow-sm">
-          All three teammates delivered today — connected horizon unlocked
+          All teammates delivered today — connected horizon unlocked
         </p>
       </div>
     </motion.div>

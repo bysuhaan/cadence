@@ -197,9 +197,9 @@ export function AccountabilityBoardWorkspace({
       ]),
     [board]
   );
-  const allThreeComplete = useMemo(
+  const everyoneComplete = useMemo(
     () =>
-      board.columns.length === 3 &&
+      board.columns.length > 0 &&
       board.columns.every(
         (c) =>
           c.doneToday.length > 0 &&
@@ -644,7 +644,7 @@ export function AccountabilityBoardWorkspace({
         </div>
       </div>
 
-      {allThreeComplete && (
+      {everyoneComplete && (
         <div className="mb-6">
           <TeamPanoramaBanner
             themes={[

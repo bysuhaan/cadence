@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_WORKSPACE_MEMBERS } from './schemas.js';
 
 export const ProjectStatusSchema = z.enum(['active', 'completed', 'archived']);
 export type ProjectStatus = z.infer<typeof ProjectStatusSchema>;
@@ -18,9 +19,9 @@ export const CreateProjectSchema = z.object({
   title: z.string().trim().min(1, 'Project title is required.').max(160),
   description: z.string().trim().max(2000).nullable().optional(),
   category: z.string().trim().min(1).max(64).optional().default('general'),
-  requiredPeople: z.number().int().min(1).max(3).default(3),
+  requiredPeople: z.number().int().min(1).max(MAX_WORKSPACE_MEMBERS).default(3),
   dueAt: z.string().datetime().nullable().optional(),
-  invitedUserIds: z.array(z.string().uuid()).max(3).optional().default([]),
+  invitedUserIds: z.array(z.string().uuid()).max(MAX_WORKSPACE_MEMBERS).optional().default([]),
 });
 export type CreateProjectInput = z.infer<typeof CreateProjectSchema>;
 
@@ -28,7 +29,7 @@ export const UpdateProjectSchema = z.object({
   title: z.string().trim().min(1).max(160).optional(),
   description: z.string().trim().max(2000).nullable().optional(),
   category: z.string().trim().min(1).max(64).optional(),
-  requiredPeople: z.number().int().min(1).max(3).optional(),
+  requiredPeople: z.number().int().min(1).max(MAX_WORKSPACE_MEMBERS).optional(),
   dueAt: z.string().datetime().nullable().optional(),
   status: ProjectStatusSchema.optional(),
 });
@@ -73,7 +74,7 @@ export function computeProjectCollaborationSummary(
   requiredPeople: number,
   members: Array<{ status: ProjectMemberStatus | string }>
 ): ProjectCollaborationSummary {
-  const safeRequired = Math.max(1, Math.min(3, Math.round(requiredPeople || 1)));
+  const safeRequired = Math.max(1, Math.min(MAX_WORKSPACE_MEMBERS, Math.round(requiredPeople || 1)));
   let activeJoined = 0;
   let completedCount = 0;
   let invitedCount = 0;

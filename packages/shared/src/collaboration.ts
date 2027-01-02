@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_WORKSPACE_MEMBERS } from './schemas.js';
 
 export const TeamUpdateTypeSchema = z.enum([
   'progress',
@@ -29,7 +30,7 @@ export const CreateTeamUpdateSchema = z.object({
   updateType: TeamUpdateTypeSchema.default('progress'),
   body: z.string().trim().min(1, 'Write a short update first.').max(2000),
   taskId: z.string().uuid().nullable().optional(),
-  mentionedUserIds: z.array(z.string().uuid()).max(3).optional().default([]),
+  mentionedUserIds: z.array(z.string().uuid()).max(MAX_WORKSPACE_MEMBERS).optional().default([]),
   links: z.array(z.string().trim().url().max(1000)).max(5).optional().default([]),
   attachmentFileId: z.string().uuid().nullable().optional(),
   attachmentFileIds: z.array(z.string().uuid()).max(10).optional(),

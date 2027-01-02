@@ -287,7 +287,7 @@ export function ReportDetailDrawer({
               ) : (
                 <>
                   <Users className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
-                  <span>Everyone (all 3 teammates)</span>
+                  <span>Everyone</span>
                 </>
               )}
             </dd>

@@ -48,6 +48,10 @@ export async function apiFetch<T>(
 
 export function apiErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
+    if (error.code === 'WORKSPACE_FULL') return 'This workspace has reached its member limit.';
+    if (error.code === 'INVALID_INVITE') return 'That code is invalid, expired or already used.';
+    if (error.code === 'INVITE_EMAIL_MISMATCH') return 'Use the email address your teammate invited.';
+    if (error.code === 'EMAIL_EXISTS') return 'This email already has an account. Sign in instead.';
     if (error.status === 401) {
       if (error.code === 'INVALID_CREDENTIALS' || error.code === 'INVALID_CURRENT_PASSWORD') {
         return error.message;

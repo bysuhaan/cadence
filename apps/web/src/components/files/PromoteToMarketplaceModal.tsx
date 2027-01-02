@@ -134,7 +134,7 @@ export function PromoteToMarketplaceModal({
               onChange={(val) => setAudienceScope(val as 'workspace' | 'private')}
               searchable={false}
               options={[
-                { value: 'workspace', label: 'Team (all 3 members)' },
+                { value: 'workspace', label: 'Entire team' },
                 { value: 'private', label: 'Private (only me)' },
               ]}
               ariaLabel="Audience"

@@ -45,9 +45,16 @@ describe('project collaboration helpers', () => {
     assert.equal(allDone.completionPct, 100);
   });
 
-  it('clamps requiredPeople validation between 1 and 3', () => {
+  it('supports larger projects and enforces workspace bounds', () => {
+    const partial = computeProjectCollaborationSummary(5, [
+      { status: 'completed' }, { status: 'completed' }, { status: 'completed' },
+      { status: 'joined' }, { status: 'invited' },
+    ]);
+    assert.equal(partial.isQuorumCompleted, false);
+    assert.equal(partial.completionRatioLabel, '3/5');
+    assert.equal(partial.isFullyStaffed, false);
     assert.equal(
-      CreateProjectSchema.safeParse({ title: 'Launch', requiredPeople: 3 }).success,
+      CreateProjectSchema.safeParse({ title: 'Launch', requiredPeople: 5 }).success,
       true
     );
     assert.equal(
@@ -55,7 +62,7 @@ describe('project collaboration helpers', () => {
       false
     );
     assert.equal(
-      CreateProjectSchema.safeParse({ title: 'Too many', requiredPeople: 4 }).success,
+      CreateProjectSchema.safeParse({ title: 'Too many', requiredPeople: 101 }).success,
       false
     );
   });

@@ -20,6 +20,7 @@ import {
   type DeviceRow,
   type DownloadStatus,
 } from '@/components/settings/ConnectedDevicesSection';
+import { InviteTeammateCard } from '@/components/settings/InviteTeammateCard';
 import { AccountSecurityCard } from '@/components/settings/AccountSecurityCard';
 import { HelpAndSetupCard } from '@/components/settings/HelpAndSetupCard';
 import { apiFetch, apiErrorMessage } from '@/lib/api';
@@ -253,6 +254,7 @@ export default function SettingsPage() {
           </button>
         )}
         {notice('devices')}
+        <InviteTeammateCard />
         <AccountSecurityCard />
         <HelpAndSetupCard />
         {/* Connected Devices (full-width first for instant discoverability) */}

@@ -58,6 +58,8 @@ function formatShortDate(iso: string | null): string | null {
 export function ProjectCollaborationWorkspace() {
   const { currentUserId, members, board, pushToast, connectionMode } = useWorkspace();
 
+  const teamSize = Math.max(1, members.length);
+  const sizes = Array.from({ length: teamSize }, (_, i) => i + 1);
   const [projects, setProjects] = useState<ProjectDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -70,7 +72,7 @@ export function ProjectCollaborationWorkspace() {
   const [newTitle, setNewTitle] = useState('');
   const [newDescription, setNewDescription] = useState('');
   const [newCategory, setNewCategory] = useState('general');
-  const [newRequiredPeople, setNewRequiredPeople] = useState<1 | 2 | 3>(3);
+  const [newRequiredPeople, setNewRequiredPeople] = useState(teamSize);
   const [newDueDate, setNewDueDate] = useState('');
   const [newInvites, setNewInvites] = useState<string[]>([]);
 
@@ -124,7 +126,7 @@ export function ProjectCollaborationWorkspace() {
 
   useEffect(() => {
     if (createOpen) {
-      // Pre-select teammates based on requiredPeople (e.g. 3/3 selects all teammates)
+      // Pre-select teammates based on requiredPeople
       const needed = Math.max(0, newRequiredPeople - 1);
       setNewInvites(otherMembers.slice(0, needed).map((m) => m.id));
     }
@@ -137,14 +139,13 @@ export function ProjectCollaborationWorkspace() {
         p.status === 'active' &&
         p.members.some((m) => m.userId === currentUserId && m.status === 'invited')
     ).length;
-    const fullThree = projects.filter(
+    const fullyStaffed = projects.filter(
       (p) =>
         p.status === 'active' &&
-        p.requiredPeople === 3 &&
         p.collaboration.isFullyStaffed
     ).length;
     const completed = projects.filter((p) => p.status === 'completed').length;
-    return { active, pendingInvite, fullThree, completed };
+    return { active, pendingInvite, fullyStaffed, completed };
   }, [projects, currentUserId]);
 
   const filteredProjects = useMemo(() => {
@@ -190,7 +191,7 @@ export function ProjectCollaborationWorkspace() {
       setNewTitle('');
       setNewDescription('');
       setNewDueDate('');
-      setNewRequiredPeople(3);
+      setNewRequiredPeople(teamSize);
       pushToast({
         type: 'project_created',
         title: 'Project created',
@@ -267,7 +268,7 @@ export function ProjectCollaborationWorkspace() {
     }
   }
 
-  async function handleUpdateRequiredPeople(projectId: string, requiredPeople: 1 | 2 | 3) {
+  async function handleUpdateRequiredPeople(projectId: string, requiredPeople: number) {
     setBusyKey(`${projectId}:req`);
     try {
       const res = await apiFetch<{ project: ProjectDTO }>(`/api/projects/${projectId}`, {
@@ -277,7 +278,7 @@ export function ProjectCollaborationWorkspace() {
       upsertProject(res.project);
       pushToast({
         type: 'project_updated',
-        title: `Updated requirement to ${requiredPeople}/3 people`,
+        title: `Updated requirement to ${requiredPeople}/${teamSize} people`,
       });
     } catch (err) {
       pushToast({ type: 'error', title: apiErrorMessage(err) });
@@ -383,9 +384,9 @@ export function ProjectCollaborationWorkspace() {
           </p>
         </div>
         <div className="glass-primary p-4">
-          <p className="text-[11.5px] font-medium text-[var(--text-tertiary)]">3/3 fully staffed</p>
+          <p className="text-[11.5px] font-medium text-[var(--text-tertiary)]">Fully staffed</p>
           <p className="tabular-nums mt-1 text-[24px] font-semibold tracking-[-0.03em] text-[var(--status-progress)]">
-            {stats.fullThree}
+            {stats.fullyStaffed}
           </p>
         </div>
         <div className="glass-primary p-4">
@@ -432,6 +433,7 @@ export function ProjectCollaborationWorkspace() {
           onClick={(e) => {
             const r = e.currentTarget.getBoundingClientRect();
             setCreateOrigin({ left: r.left, top: r.top, width: r.width, height: r.height });
+            setNewRequiredPeople(teamSize);
             setCreateOpen(true);
           }}
           className="inline-flex h-9 items-center gap-1.5 rounded-[12px] bg-[var(--action-primary)] px-4 text-[13px] font-medium text-[var(--action-primary-fg)] transition-transform active:scale-[0.98]"
@@ -467,8 +469,7 @@ export function ProjectCollaborationWorkspace() {
               No projects here yet
             </h3>
             <p className="mt-1 max-w-md text-[13px] text-[var(--text-secondary)]">
-              Create a collaborative project and specify how many teammates it requires — for
-              example, 3 out of 3 people — so everyone can join, track tasks, and finish together.
+              Create a collaborative project and specify how many teammates it requires so everyone can join, track tasks, and finish together.
             </p>
           </div>
         </div>
@@ -549,7 +550,7 @@ export function ProjectCollaborationWorkspace() {
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-[11.5px] text-[var(--text-tertiary)]">
                       <span>
-                        Requires <strong className="text-[var(--text-secondary)]">{summary.requiredPeople} of 3</strong>{' '}
+                        Requires <strong className="text-[var(--text-secondary)]">{summary.requiredPeople} of {teamSize}</strong>{' '}
                         people
                       </span>
                       <span className="tabular-nums">
@@ -723,35 +724,11 @@ export function ProjectCollaborationWorkspace() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-[12.5px] font-medium text-[var(--text-primary)]">
-              Required collaborators
-            </label>
-            <div className="grid grid-cols-3 gap-2">
-              {([1, 2, 3] as const).map((count) => {
-                const active = newRequiredPeople === count;
-                return (
-                  <button
-                    key={count}
-                    type="button"
-                    onClick={() => setNewRequiredPeople(count)}
-                    className="flex flex-col items-center justify-center rounded-[12px] border px-3 py-2.5 text-center transition-colors"
-                    style={{
-                      borderColor: active ? 'var(--action-primary)' : 'var(--border-subtle)',
-                      backgroundColor: active
-                        ? 'var(--status-progress-soft)'
-                        : 'var(--surface-primary)',
-                    }}
-                  >
-                    <span className="tabular-nums text-[15px] font-semibold text-[var(--text-primary)]">
-                      {count} / 3
-                    </span>
-                    <span className="text-[11px] text-[var(--text-tertiary)]">
-                      {count === 1 ? 'Solo' : count === 2 ? 'Pair' : 'Full team'}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            <label htmlFor="project-size" className="text-sm">Required collaborators</label>
+            <select id="project-size" className="w-full rounded-xl bg-[var(--surface-primary)] p-3"
+              value={newRequiredPeople} onChange={(e) => setNewRequiredPeople(Number(e.target.value))}>
+              {sizes.map((n) => <option key={n} value={n}>{n} of {teamSize}</option>)}
+            </select>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -852,7 +829,7 @@ export function ProjectCollaborationWorkspace() {
         title={selectedProject?.title ?? 'Project'}
         subtitle={
           selectedProject
-            ? `Created by ${selectedProject.creatorName} · Requires ${selectedProject.collaboration.requiredPeople} of 3 people`
+            ? `Created by ${selectedProject.creatorName} · Requires ${selectedProject.collaboration.requiredPeople} of ${teamSize} people`
             : undefined
         }
         maxWidthClass="max-w-xl"
@@ -889,29 +866,12 @@ export function ProjectCollaborationWorkspace() {
                       {summary.requiredPeople === 1 ? '' : 's'} mark done.
                     </p>
                   </div>
-                  <div className="flex items-center gap-1">
-                    {([1, 2, 3] as const).map((n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        disabled={Boolean(busyKey)}
-                        onClick={() => void handleUpdateRequiredPeople(selectedProject.id, n)}
-                        className="tabular-nums h-7 w-8 rounded-[8px] text-[12px] font-semibold transition-colors"
-                        style={{
-                          backgroundColor:
-                            selectedProject.requiredPeople === n
-                              ? 'var(--action-primary)'
-                              : 'var(--surface-secondary)',
-                          color:
-                            selectedProject.requiredPeople === n
-                              ? 'var(--action-primary-fg)'
-                              : 'var(--text-secondary)',
-                        }}
-                      >
-                        {n}
-                      </button>
-                    ))}
-                  </div>
+                  <select aria-label="Required collaborators" disabled={Boolean(busyKey)}
+                    className="rounded-xl bg-[var(--surface-primary)] p-2"
+                    value={selectedProject.requiredPeople}
+                    onChange={(e) => void handleUpdateRequiredPeople(selectedProject.id, Number(e.target.value))}>
+                    {sizes.map((n) => <option key={n} value={n}>{n} of {teamSize}</option>)}
+                  </select>
                 </div>
 
                 {/* Members List */}

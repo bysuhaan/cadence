@@ -32,6 +32,7 @@ describe('Backend API Integration Suite', () => {
       UPLOAD_DIR: tempUploadDir,
       JWT_SECRET: randomBytes(32).toString('hex'),
       DAILY_COMMIT_CAP: '5',
+      MAX_WORKSPACE_MEMBERS: '4',
       REPORT_TTL_DAYS: '7',
     });
 
@@ -74,7 +75,7 @@ describe('Backend API Integration Suite', () => {
     await fs.rm(tempUploadDir, { recursive: true, force: true });
   });
 
-  it('1. enforces invite-only registration and hard 3-member workspace cap', async () => {
+  it('1. enforces invite-only registration and configured workspace capacity', async () => {
     const loginRes = await ctx.app.inject({
       method: 'POST',
       url: '/api/auth/login',
@@ -115,15 +116,36 @@ describe('Backend API Integration Suite', () => {
     user3Token = reg3.json().token;
     user3Id = reg3.json().user.id;
 
-    // 4th member invite creation must fail with 403 WORKSPACE_FULL
-    const inv4 = await ctx.app.inject({
+    const codes = await Promise.all(['four', 'five'].map(async (name) => {
+      const email = name + '@example.com';
+      const invite = await ctx.app.inject({
+        method: 'POST', url: '/api/auth/invites',
+        headers: { Authorization: `Bearer ${user1Token}` }, payload: { email },
+      });
+      assert.equal(invite.statusCode, 201);
+      return { email, name, inviteCode: invite.json().inviteCode, password: 'Password123!' };
+    }));
+    const mismatch = await ctx.app.inject({
+      method: 'POST', url: '/api/auth/register',
+      payload: { ...codes[0], email: 'different@example.com' },
+    });
+    assert.equal(mismatch.statusCode, 403);
+    assert.equal(mismatch.json().error, 'INVITE_EMAIL_MISMATCH');
+
+    const attempts = await Promise.all(codes.map((payload) => ctx.app.inject({
+      method: 'POST', url: '/api/auth/register', payload,
+    })));
+    assert.deepEqual(attempts.map((r) => r.statusCode).sort(), [201, 403]);
+    assert.equal(attempts.find((r) => r.statusCode === 403)!.json().error, 'WORKSPACE_FULL');
+
+    const overflowInvite = await ctx.app.inject({
       method: 'POST',
       url: '/api/auth/invites',
       headers: { Authorization: `Bearer ${user1Token}` },
       payload: {},
     });
-    assert.equal(inv4.statusCode, 403);
-    assert.equal(inv4.json().error, 'WORKSPACE_FULL');
+    assert.equal(overflowInvite.statusCode, 403);
+    assert.equal(overflowInvite.json().error, 'WORKSPACE_FULL');
   });
 
   it('2. pairs companion device and verifies device token auth + revocation', async () => {
@@ -583,14 +605,14 @@ describe('Backend API Integration Suite', () => {
     ]);
 
     assert.equal(board.statusCode, 200);
-    assert.equal(board.json().columns.length, 3);
+    assert.equal(board.json().columns.length, 4);
     assert.ok(board.json().serverTime);
 
     assert.equal(lb.statusCode, 200);
-    assert.equal(lb.json().leaderboard.length, 3);
+    assert.equal(lb.json().leaderboard.length, 4);
 
     assert.equal(retro.statusCode, 200);
-    assert.equal(retro.json().memberSummaries.length, 3);
+    assert.equal(retro.json().memberSummaries.length, 4);
 
     assert.equal(inbox.statusCode, 200);
     assert.ok(inbox.json().items.length > 0);

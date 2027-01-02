@@ -1,6 +1,6 @@
 # Cadence
 
-**A self-hosted workspace for three people to plan a day, surface blockers and review what actually happened.**
+**A self-hosted workspace for teams to plan a day, surface blockers and review what actually happened.**
 
 [Try the demo](#try-the-demo) · [Run locally](#run-locally) · [Privacy](PRIVACY.md) · [Contribute](CONTRIBUTING.md)
 
@@ -67,7 +67,14 @@ The Compose file binds ports 3000, 4000 and 5432 to loopback. This is a **local 
 
 ### Adding teammates
 
-Invitations currently use the API. In an authenticated session, send a JSON POST to `/api/auth/invites` with the teammate's `email`. Share the returned `inviteCode` privately. The recipient sends a JSON POST to `/api/auth/register` with `email`, `name`, `password`, `inviteCode` and an optional `timezone`. Codes expire after seven days. Use test accounts on the local instance. The [smoke test](scripts/smoke.mjs) shows the API sequence on a fresh database. There is no invitation form in this build.
+1. In the persistent workspace, open **Settings → Invite a teammate**. Enter a friend's email and select **Create invite code**.
+2. Share the code privately. Cadence sends no email. The code works once, expires after seven days and requires the invited email address.
+3. On the same instance, your friend selects **Join workspace** on the sign-in page, then enters their email, name, code and a new password.
+4. Select **Invite another teammate** for each additional friend. All members can see the shared board and invite others.
+
+The default is **20 members including the owner**. To change it, set `MAX_WORKSPACE_MEMBERS` in the local `.env` (1–100) and run `docker compose up -d --build`. Existing accounts remain in place. Pending codes do not reserve seats. The static demo still uses three fictional teammates.
+
+The [smoke test](scripts/smoke.mjs) shows the API flow for a fresh local instance.
 
 ## Architecture
 

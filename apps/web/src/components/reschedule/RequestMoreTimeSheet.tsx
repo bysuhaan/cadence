@@ -140,7 +140,7 @@ export function RequestMoreTimeSheet({
         />
 
         <ReasonField
-          label="Reason (visible to all 3 teammates)"
+          label="Reason (visible to all teammates)"
           required
           suggestions={[
             'Underestimated complexity',

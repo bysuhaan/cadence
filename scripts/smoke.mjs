@@ -1,4 +1,4 @@
-// Run only on a new disposable local Compose instance. Creates two sample members.
+// Run only on a new disposable local Compose instance. Creates four sample members.
 import { randomBytes } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -20,7 +20,7 @@ for (const path of ['/prototype', '/login', '/health']) {
 }
 const login = await call('login', { email: env.BOOTSTRAP_ADMIN_EMAIL, password: env.BOOTSTRAP_ADMIN_PASSWORD });
 const owner = { cookie: login.headers.get('set-cookie').split(';')[0] };
-for (const name of ['Taylor', 'Morgan']) {
+for (const name of ['Taylor', 'Morgan', 'Sam', 'Alex']) {
   const email = name.toLowerCase() + '@example.com';
   const { inviteCode } = await (await call('invites', { email }, owner, 201)).json();
   const password = randomBytes(22).toString('hex');
@@ -35,5 +35,5 @@ for (const deviceType of ['extension', 'tray']) {
   await call('device', null, device, 200, 'DELETE');
   await call('me', null, device, 401, 'GET');
 }
-console.log('Web, API, three accounts, pairing and revocation passed.');
+console.log('Web, API, five accounts, pairing and revocation passed.');
 

@@ -310,19 +310,19 @@ export function registerPlanningRoutes(
     const totalCommitments = segments.reduce((s, x) => s + x.totalCount, 0);
     const totalDone = segments.reduce((s, x) => s + x.doneCount, 0);
     const combinedPct = totalCommitments > 0 ? Math.round((totalDone / totalCommitments) * 100) : 0;
-    const allThreeDelivered =
-      segments.length === 3 && segments.every((s) => s.allCompletedToday);
+    const everyoneDelivered =
+      segments.length > 0 && segments.every((s) => s.allCompletedToday);
     const zeroOverdue = allTasks.every((t) => t.status === 'done' || t.dueAt >= now);
     const pendingVerifications = allTasks.filter((t) => t.status === 'pending_signoff').length;
 
-    if (allThreeDelivered) {
+    if (everyoneDelivered) {
       const inserted = await db
         .insert(teamMilestones)
         .values({
           milestoneKey: 'everyone_delivered',
           date: todayStr,
           title: 'Everyone delivered today',
-          description: 'All three teammates completed every daily commitment.',
+          description: 'All teammates completed every daily commitment.',
         })
         .onConflictDoNothing()
         .returning();
@@ -336,7 +336,7 @@ export function registerPlanningRoutes(
       combinedCommitments: totalCommitments,
       combinedDone: totalDone,
       combinedCompletionPct: combinedPct,
-      allThreeDelivered,
+      everyoneDelivered,
       zeroOverdue,
       pendingVerifications,
       segments,

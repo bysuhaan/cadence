@@ -1,7 +1,7 @@
 {
-  "name": "Cadence — 3-Person Accountability OS",
+  "name": "Cadence — Team Accountability OS",
   "short_name": "Cadence",
-  "description": "Minimalist mutual accountability, focus telemetry, and commitment operating system for three teammates.",
+  "description": "Minimalist mutual accountability, focus telemetry, and commitment operating system for teams.",
   "start_url": "/today",
   "display": "standalone",
   "background_color": "#F7F7F5",

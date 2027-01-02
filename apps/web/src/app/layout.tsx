@@ -9,8 +9,8 @@ import '@/styles/globals.css';
 import { TaskCompletionProvider } from '@/components/motion/TaskCompletion';
 
 export const metadata: Metadata = {
-  title: 'Cadence — 3-Person Accountability',
-  description: 'Plan daily commitments, flag blockers and review handoffs in a team of three.',
+  title: 'Cadence — Team Accountability',
+  description: 'Plan daily commitments, flag blockers and review handoffs with your team.',
   manifest: '/manifest.webmanifest',
   icons: { icon: '/icon.svg' },
 };

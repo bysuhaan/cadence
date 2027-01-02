@@ -11,7 +11,7 @@ export interface TeamMomentumData {
   combinedCommitments: number;
   combinedDone: number;
   combinedCompletionPct: number;
-  allThreeDelivered: boolean;
+  everyoneDelivered: boolean;
   zeroOverdue: boolean;
   pendingVerifications: number;
   segments: Array<{
@@ -49,7 +49,7 @@ export function TeamMomentumCard({ data }: { data: TeamMomentumData }) {
 
   // Build proportional contiguous progress segments starting at 12 o'clock (-90deg)
   let offsetAccum = 0;
-  const proportionalSegments = data.segments.slice(0, 3).map((seg, i) => {
+  const proportionalSegments = data.segments.map((seg, i) => {
     const segLen = (seg.doneCount / denom) * circumference;
     const item = {
       ...seg,
@@ -62,10 +62,10 @@ export function TeamMomentumCard({ data }: { data: TeamMomentumData }) {
   });
 
   const earnedBadges: Array<{ key: string; label: string; color: string; bg: string; icon: 'award' | 'check' }> = [];
-  if (data.allThreeDelivered) {
+  if (data.everyoneDelivered) {
     earnedBadges.push({
       key: 'all-delivered',
-      label: 'All three delivered',
+      label: 'Everyone delivered',
       color: 'var(--status-completed)',
       bg: 'var(--status-completed-soft)',
       icon: 'award',
@@ -165,7 +165,7 @@ export function TeamMomentumCard({ data }: { data: TeamMomentumData }) {
                     role="tooltip"
                     className="modal-surface absolute left-0 top-full z-30 mt-1.5 w-60 !rounded-[14px] p-3 text-[11.5px] leading-relaxed text-[var(--text-secondary)] shadow-lg"
                   >
-                    Combines today&apos;s completed commitments across all three teammates. Each ring segment shows one teammate&apos;s share.
+                    Combines today&apos;s completed commitments across all teammates. Each ring segment shows one teammate&apos;s share.
                   </div>
                 )}
               </div>

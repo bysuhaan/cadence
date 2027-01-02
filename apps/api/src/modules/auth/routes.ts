@@ -5,7 +5,6 @@ import {
   EXTENSION_HEARTBEAT_CONNECTED_SEC,
   LandscapePreferencesSchema,
   LoginSchema,
-  MAX_WORKSPACE_MEMBERS,
   PairDeviceSchema,
   RegisterSchema,
   computeCompanionIntegrity,
@@ -101,8 +100,10 @@ export function registerAuthRoutes(
     const codeHash = sha256Hex(inviteCode.trim().toUpperCase());
 
     const result = await db.transaction(async (tx) => {
+      // Serialize signups so two valid codes cannot both claim the last seat.
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(731024)`);
       const [{ total }] = await tx.select({ total: count() }).from(users);
-      if (total >= config.MAX_WORKSPACE_MEMBERS || total >= MAX_WORKSPACE_MEMBERS) {
+      if (total >= config.MAX_WORKSPACE_MEMBERS) {
         return { error: 'WORKSPACE_FULL' as const };
       }
 
@@ -135,7 +136,7 @@ export function registerAuthRoutes(
       }
 
       const landscapeBySlot = ['sage_hills', 'apricot_mountains', 'lavender_valleys'] as const;
-      const assignedLandscape = landscapeBySlot[Math.min(2, total)];
+      const assignedLandscape = landscapeBySlot[total % landscapeBySlot.length];
 
       const [created] = await tx
         .insert(users)
@@ -491,7 +492,11 @@ export function registerAuthRoutes(
     if (total >= config.MAX_WORKSPACE_MEMBERS) {
       return reply.code(403).send({ error: 'WORKSPACE_FULL' });
     }
-    const body = (request.body as { email?: string }) ?? {};
+    const parsed = RegisterSchema.pick({ email: true }).partial().safeParse(request.body ?? {});
+    if (!parsed.success) {
+      return reply.code(400).send({ error: 'VALIDATION_ERROR', message: 'Enter a valid email address.' });
+    }
+    const body = parsed.data;
     const rawCode = generateShortCode(8);
     const expiresAt = new Date(Date.now() + 7 * 24 * 3600 * 1000);
     await db.insert(workspaceInvites).values({

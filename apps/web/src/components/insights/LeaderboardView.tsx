@@ -264,11 +264,11 @@ export function LeaderboardView({ entries, weeklySummary }: LeaderboardViewProps
     const isSharedTop =
       sorted.length > 1 && sorted[0].accountabilityScore === sorted[1].accountabilityScore;
 
+    let rank = 1;
     return sorted.map((entry, idx) => {
-      const rank =
-        idx > 0 && sorted[idx - 1].accountabilityScore === entry.accountabilityScore
-          ? idx
-          : idx + 1;
+      if (idx > 0 && sorted[idx - 1].accountabilityScore !== entry.accountabilityScore) {
+        rank = idx + 1;
+      }
       return {
         entry,
         rank,
@@ -405,7 +405,7 @@ export function LeaderboardView({ entries, weeklySummary }: LeaderboardViewProps
         {/* Centered Podium Presentation: Same Internal Layout for All 3 Cards (2nd | 1st Hero | 3rd) */}
         <LayoutGroup id="weekly-podium">
           <div className="flex flex-col items-center justify-center gap-4 pt-3 md:min-h-[324px] md:flex-row md:items-end md:gap-0">
-            {ranked.map(({ entry, rank, slotIndex, isSharedFirst }) => {
+            {ranked.slice(0, 3).map(({ entry, rank, slotIndex, isSharedFirst }) => {
               const isHero = slotIndex === 0 || isSharedFirst;
               const isSecond = slotIndex === 1 && !isSharedFirst;
 
@@ -572,6 +572,22 @@ export function LeaderboardView({ entries, weeklySummary }: LeaderboardViewProps
             })}
           </div>
         </LayoutGroup>
+        {ranked.length > 3 && (
+          <div className="mt-4 space-y-2">
+            {ranked.slice(3).map(({ entry, rank }) => (
+              <button key={entry.userId} type="button"
+                className="glass-interactive flex w-full items-center gap-4 rounded-xl px-4 py-3 text-sm"
+                onClick={(event) => {
+                  setInspectOrigin(captureElementOrigin(event.currentTarget));
+                  setInspectedEntry(entry);
+                }}>
+                <span>#{rank}</span>
+                <span className="flex-1 truncate text-left">{entry.name}</span>
+                <span className="tabular-nums">{entry.accountabilityScore}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* SECTION 3: Detailed Performance Comparison Table (Single Continuous Frosted Surface) */}
